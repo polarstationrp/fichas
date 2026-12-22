@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EBF0F5;color:#132435;font:14px/1.45 Figtree,sans-serif}
+main{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+h1{margin:8px 0 2px;font-size:24px}
+.pad{padding:0 18px}
+.capa{height:110px;background:#132435;border-bottom:12px solid #A8C6D9}
+.foto{width:96px;height:96px;border-radius:50%;border:4px solid #EBF0F5;background:#A8C6D9;object-fit:cover;margin-top:-48px;display:block}
+.sub{color:#3B5B72}
+.caixa{background:#fff;color:#132435;border-radius:12px;padding:12px 14px;margin-top:8px}
+.linha{display:flex;justify-content:space-between;gap:10px}
+.barra{height:8px;border-radius:8px;background:#D5E0E8;margin:5px 0 8px}
+.barra i{display:block;height:8px;border-radius:8px}
+.grade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.item{min-height:88px;border:0;border-radius:12px;background:#A8C6D9;color:#132435;font:500 13px Figtree,sans-serif;padding:6px}
+.item.especial{background:#754E35;color:#fff}
+.item.vazio{background:none;border:2px dashed #738C9E;color:#3B5B72}
+nav{display:flex;margin:12px 0;border-bottom:1px solid #A8C6D9}
+nav button{flex:1;height:48px;border:0;background:none;color:inherit;font:700 14px Figtree,sans-serif;border-bottom:3px solid transparent}
+nav button.on{border-color:#D99A38}
+.item.fixo{background:#3B5B72;color:#fff;border:2px solid #D99A38}
+.item.fixo::after{content:"fixo";display:block;font-size:11px;color:#A8C6D9;margin-top:2px}
+.func .grade{grid-template-columns:repeat(4,1fr)}
+.func .ajuda{border-color:#A8C6D9;color:#A8C6D9}
+.func dialog{color:#132435}
+.func .item{font-size:12px;overflow-wrap:anywhere}
+details{background:#fff;color:#132435;border-radius:12px;margin-top:8px;padding:12px 14px;border-left:6px solid}
+summary{font-weight:700;cursor:pointer}
+details ul{margin:8px 0 0;padding-left:18px}
+h2{font-size:15px;margin:16px 0 0}
+.objetivo{border-left:4px solid #D99A38;padding:2px 0 2px 14px;margin:4px 0 18px;font-size:16px}
+.rotulo{display:block;font-size:12px;font-weight:700;color:#3B5B72;margin-bottom:2px}
+.luzes{display:flex;gap:10px;margin:8px 0}
+.luz{width:22px;height:22px;transform:rotate(45deg);border-radius:5px;border:2px solid #D99A38}
+.luz.cheia{background:#D99A38}
+.luz.presa{border:2px dashed #738C9E}
+.pista{padding:10px 0;border-top:1px solid #D5E0E8}
+.pista:first-child{border:0;padding-top:0}
+.caderno{max-height:260px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#738C9E transparent}
+.ajuda{width:26px;height:26px;margin-left:8px;border-radius:50%;border:2px solid #3B5B72;background:none;color:#3B5B72;font:700 14px Figtree,sans-serif;cursor:pointer}
+dialog{width:min(340px,90vw);border:0;border-radius:16px;padding:18px 20px;background:#fff;color:#132435;border-top:6px solid #D99A38}
+dialog::backdrop{background:rgba(19,36,53,.65)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog ul{padding-left:18px}
+dialog button{width:100%;height:44px;border:0;border-radius:10px;background:#132435;color:#EBF0F5;font:700 14px Figtree,sans-serif}
+/* funcionário */
+body.func{background:#132435;color:#EBF0F5}
+.cracha{margin:14px;background:#EBF0F5;color:#132435;border-radius:10px;overflow:hidden}
+.faixa{background:#436058;color:#fff;padding:10px 14px}
+.corpo{display:flex;gap:14px;padding:14px}
+.corpo .foto{width:92px;height:116px;border:0;border-radius:4px;margin:0;flex:none}
+.func .sub{color:#A8C6D9}
+.func .cracha .sub{color:#3B5B72}
+.func nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#0E1B29;border:0}
+.func nav button{height:58px}
+</style>
+</head>
+<body>
+<main id="ficha"><p class="pad">Carregando...</p></main>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbzSgrRFBMre80Q1EpjrtpcuyX0TKUUFL-clRgQZkr2YjGgMK-u89kJYtaRFk_ubRTu_hA/exec';
+var codigo = new URLSearchParams(location.search).get('p') || '';
+var ficha = document.getElementById('ficha');
+
+// impede que um texto da planilha vire código na página
+function t(x) {
+  return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function foto(link) {
+  var m = String(link || '').match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);
+  var url = m ? 'https://drive.google.com/thumbnail?id=' + (m[1] || m[2]) + '&sz=w400' : link;
+  return url ? '<img class="foto" alt="Foto" src="' + t(url) + '">' : '<div class="foto"></div>';
+}
+function barra(titulo, valor, cor) {
+  var v = Math.max(0, Math.min(100, Number(valor) || 0));
+  return '<div class="linha"><b>' + t(titulo) + '</b><b>' + v + '/100</b></div>' +
+    '<div class="barra"><i style="width:' + v + '%;background:' + cor + '"></i></div>';
+}
+function caixa(titulo, texto) {
+  return '<div class="caixa"><b>' + t(titulo) + '</b><div>' + t(texto) + '</div></div>';
+}
+
+function montar(d) {
+  if (d.erro) { ficha.innerHTML = '<p class="pad">' + t(d.erro) + '</p>'; return; }
+  var func = d.tipo !== 'Hóspede';
+  document.body.className = func ? 'func' : '';
+  document.title = d.nome;
+
+  var itens = d.itens.map(function (i) {
+    return '<button class="item' + (i.fixo ? ' fixo' : i.especial ? ' especial' : '') + '" data-desc="' + t(i.nome + ': ' + i.desc) + '">' + t(i.nome) + '</button>';
+  }).join('');
+  for (var n = d.itens.length; n < d.espacos; n++) itens += '<div class="item vazio">Vazio</div>';
+
+  var abas = {
+    'Itens': '<div class="grade">' + itens + '</div><div class="caixa" id="desc">Toque em um item para ver a descrição.</div>',
+    'Mente': d.mente.map(function (m) { return caixa(m.tipo, m.texto); }).join('') || '<p>Nada por enquanto.</p>',
+    'Vínculos': d.vinculos.map(function (v) {
+      var cor = v.valor >= 67 ? '#436058' : v.valor >= 34 ? '#D99A38' : '#754E35';
+      return '<div class="caixa">' + barra(v.nome, v.valor, cor) + '<b>' + t(v.nivel) + '</b>. ' + t(v.frase) + '</div>';
+    }).join('') || '<p>Nenhum vínculo ainda.</p>'
+  };
+  var nomes = ['Itens', 'Mente', 'Vínculos'];
+  if (func) {
+    nomes.unshift('Função');
+    var blocos = [['Pode', 'Pode', '#436058'], ['Autorização', 'Só com autorização', '#D99A38'],
+      ['Não pode', 'Não pode', '#754E35'], ['Responsabilidade', 'Responsabilidades', '#3B5B72']];
+    abas['Função'] = '<h2>Hoje<button class="ajuda" data-ajuda="horario" aria-label="Quando atualiza">?</button></h2>' +
+      '<dialog id="horario"><h2>Seu turno</h2><p>A administração pretende atualizar seu turno diariamente, a partir das 10h.</p><form method="dialog"><button>Entendi</button></form></dialog>' +
+      (d.turno.map(function (x) { return caixa(x.nome, x.desc); }).join('') || '<p>Sem avisos.</p>') +
+      '<h2>Regras do cargo</h2>' +
+      blocos.map(function (b) {
+        var itens = d.regras.filter(function (r) { return r.cat === b[0]; });
+        if (!itens.length) return '';
+        return '<details style="border-color:' + b[2] + '"><summary>' + b[1] + ' (' + itens.length + ')</summary><ul>' +
+          itens.map(function (r) { return '<li>' + t(r.texto) + '</li>'; }).join('') + '</ul></details>';
+      }).join('') +
+      '<p class="sub">Não está na lista? Pergunte à administração.</p>';
+  }
+
+  if (!func && d.diario) {
+    var x = d.diario, luzes = '';
+    for (var k = 0; k < 3; k++) luzes += '<i class="luz' + (k < x.restam ? ' cheia' : k >= x.teto ? ' presa' : '') + '"></i>';
+    nomes.unshift('Diário');
+    abas['Diário'] = '<div class="objetivo"><span class="rotulo">Por que estou aqui</span>' + t(x.objetivo || 'Ainda não registrado.') + '</div>' +
+      '<div class="caixa"><div class="linha"><b>Sexto Sentido<button class="ajuda" data-ajuda="regra" aria-label="Como funciona">?</button></b><b>' + x.restam + ' de 3</b></div>' +
+      '<div class="luzes" aria-hidden="true">' + luzes + '</div>' +
+      '<div class="sub">' + (x.teto < 3 ? 'Sua sanidade limita você a ' + x.teto + '. ' : '') + 'Para usar, chame a administração.</div></div>' +
+      '<dialog id="regra"><h2>Sexto Sentido</h2><p>É a intuição do seu personagem: aquilo que ele percebe antes de conseguir explicar. Pode servir para pressentir um perigo, desconfiar de alguém, notar um detalhe fora do lugar, escolher um caminho ou pedir uma dica.</p><p>Esses são só exemplos. Conte à administração o que quer sentir ou entender; a resposta pode vir clara ou apenas como uma impressão.</p>' +
+      '<p>São <b>3 usos durante todo o RP</b>. A sanidade limita quantos você pode ter:</p>' +
+      '<ul><li>67 a 100: até 3</li><li>34 a 66: até 2</li><li>1 a 33: até 1</li><li>0: nenhum</li></ul>' +
+      '<p>Uso gasto não volta. Se a sanidade subir, você recupera apenas os que estavam bloqueados. Para usar, chame a administração.</p>' +
+      '<form method="dialog"><button>Entendi</button></form></dialog>' +
+      '<h2>Pistas (' + x.pistas.length + ')</h2><div class="caixa caderno" tabindex="0">' +
+      (x.pistas.map(function (c) { return '<div class="pista"><b>' + t(c.titulo) + '</b><div>' + t(c.texto) + '</div></div>'; }).join('') || 'As páginas ainda estão em branco.') +
+      '</div>';
+  }
+
+  var status = barra('Vida: ' + d.estado, d.vida, '#D99A38') + barra('Sanidade', d.sanidade, func ? '#A8C6D9' : '#3B5B72');
+  var topo = func
+    ? '<div class="cracha"><div class="faixa linha"><b>Fundação Vigília</b><b>' + t(d.tipo) + '</b></div>' +
+      '<div class="corpo">' + foto(d.foto) + '<div><h1>' + t(d.nome) + '</h1><div class="sub">' + t(d.idade) + ' anos, ' + t(d.funcao) +
+      '<br>Matrícula ' + t(d.local) + '<br>Acesso: ' + t(d.acesso) + '</div></div></div></div><div class="pad">' + status + '</div>'
+    : '<div class="capa"></div><div class="pad">' + foto(d.foto) + '<h1>' + t(d.nome) + '</h1>' +
+      '<div class="sub">' + t(d.idade) + ' anos, ' + t(d.funcao) + '. ' + t(d.local) + '</div>' +
+      '<p>' + t(d.bio) + '</p><div class="caixa">' + status + '</div></div>';
+
+  ficha.innerHTML = topo + '<nav>' + nomes.map(function (a) { return '<button data-aba="' + a + '">' + a + '</button>'; }).join('') +
+    '</nav><div class="pad" id="conteudo"></div>';
+
+  function abrir(a) {
+    document.getElementById('conteudo').innerHTML = abas[a];
+    ficha.querySelectorAll('nav button').forEach(function (b) { b.className = b.dataset.aba === a ? 'on' : ''; });
+  }
+  ficha.onclick = function (ev) {
+    if (ev.target.dataset.ajuda) document.getElementById(ev.target.dataset.ajuda).showModal();
+    if (ev.target.dataset.aba) abrir(ev.target.dataset.aba);
+    if (ev.target.dataset.desc) document.getElementById('desc').textContent = ev.target.dataset.desc;
+  };
+  abrir(nomes[0]);
+}
+
+fetch(API + '?p=' + encodeURIComponent(codigo), { credentials: 'omit' })
+  .then(function (r) { return r.json(); })
+  .then(montar)
+  .catch(function () { ficha.innerHTML = '<p class="pad">Não consegui carregar a ficha.</p>'; });
+</script>
+</body>
+</html>
