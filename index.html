@@ -50,6 +50,9 @@ dialog::backdrop{background:rgba(19,36,53,.65)}
 dialog h2{margin:0 0 8px;font-size:18px}
 dialog ul{padding-left:18px}
 dialog button{width:100%;height:44px;border:0;border-radius:10px;background:#132435;color:#EBF0F5;font:700 14px Figtree,sans-serif}
+#corrente{display:inline-block;background:#132435;color:#EBF0F5;border-radius:3px;padding:1px 8px;letter-spacing:1px}
+.olho{margin-left:6px;width:36px;height:28px;border:1px solid #A8C6D9;border-radius:6px;background:none;font-size:15px;cursor:pointer}
+.olho[aria-pressed=true]{background:#D99A38;border-color:#D99A38}
 /* funcionário */
 body.func{background:#132435;color:#EBF0F5}
 .cracha{margin:14px;background:#EBF0F5;color:#132435;border-radius:10px;overflow:hidden}
@@ -146,7 +149,7 @@ function montar(d) {
 
   var status = barra('Vida: ' + d.estado, d.vida, '#D99A38') + barra('Sanidade', d.sanidade, func ? '#A8C6D9' : '#3B5B72');
   var topo = func
-    ? '<div class="cracha"><div class="faixa linha"><b>Fundação Vigília</b><b>' + t(d.tipo) + '</b></div>' +
+    ? '<div class="cracha"><div class="faixa linha"><b>Fundação Vigília</b><span><b id="corrente" aria-live="polite">CENSURADO</b><button class="olho" data-olho="' + t(d.tipo) + '" aria-label="Mostrar cargo" aria-pressed="false">👁</button></span></div>' +
       '<div class="corpo">' + foto(d.foto) + '<div><h1>' + t(d.nome) + '</h1><div class="sub">' + t(d.idade) + ' anos, ' + t(d.funcao) +
       '<br>Matrícula ' + t(d.local) + '<br>Acesso: ' + t(d.acesso) + '</div></div></div></div><div class="pad">' + status + '</div>'
     : '<div class="capa"></div><div class="pad">' + foto(d.foto) + '<h1>' + t(d.nome) + '</h1>' +
@@ -162,6 +165,11 @@ function montar(d) {
   }
   ficha.onclick = function (ev) {
     if (ev.target.dataset.ajuda) document.getElementById(ev.target.dataset.ajuda).showModal();
+    if (ev.target.dataset.olho) {
+      var ver = ev.target.getAttribute('aria-pressed') !== 'true';
+      ev.target.setAttribute('aria-pressed', ver);
+      document.getElementById('corrente').textContent = ver ? ev.target.dataset.olho : 'CENSURADO';
+    }
     if (ev.target.dataset.aba) abrir(ev.target.dataset.aba);
     if (ev.target.dataset.desc) document.getElementById('desc').textContent = ev.target.dataset.desc;
   };
